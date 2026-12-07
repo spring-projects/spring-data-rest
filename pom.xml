@@ -32,7 +32,7 @@
 		<springdata.mongodb>5.1.4-SNAPSHOT</springdata.mongodb>
 		<springdata.keyvalue>4.1.4-SNAPSHOT</springdata.keyvalue>
 
-		<hibernate.version>7.4.17.Final</hibernate.version>
+		<hibernate.version>7.4.18.Final</hibernate.version>
 	</properties>
 
 	<developers>
