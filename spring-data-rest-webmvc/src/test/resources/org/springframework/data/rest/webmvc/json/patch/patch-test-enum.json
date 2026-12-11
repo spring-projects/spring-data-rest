@@ -1,0 +1,4 @@
+[
+	{"op":"test", "path":"/priority", "value":"HIGH"},
+	{"op":"replace", "path":"/description", "value":"B"}
+]
