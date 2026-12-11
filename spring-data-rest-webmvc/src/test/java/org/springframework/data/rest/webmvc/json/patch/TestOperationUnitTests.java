@@ -65,4 +65,26 @@ class TestOperationUnitTests {
 		TestOperation test = TestOperation.whetherValueAt("/1").hasValue(new Todo(2L, "B", true));
 		test.perform(todos, Todo.class, TestPropertyPathContext.INSTANCE);
 	}
+
+	@Test // GH-2577
+	void testEnumPropertyValueEqualsStringRepresentation() {
+
+		Todo todo = new Todo(1L, "A", false);
+		todo.setPriority(Todo.Priority.HIGH);
+
+		TestOperation test = TestOperation.whetherValueAt("/priority").hasValue("HIGH");
+		test.perform(todo, Todo.class, TestPropertyPathContext.INSTANCE);
+	}
+
+	@Test // GH-2577
+	void testEnumPropertyValueNotEqualsStringRepresentation() {
+
+		Todo todo = new Todo(1L, "A", false);
+		todo.setPriority(Todo.Priority.HIGH);
+
+		TestOperation test = TestOperation.whetherValueAt("/priority").hasValue("LOW");
+
+		assertThatExceptionOfType(PatchException.class) //
+				.isThrownBy(() -> test.perform(todo, Todo.class, TestPropertyPathContext.INSTANCE));
+	}
 }

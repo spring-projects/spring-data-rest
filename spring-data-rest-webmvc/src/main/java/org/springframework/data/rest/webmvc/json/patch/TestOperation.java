@@ -35,6 +35,7 @@ import org.springframework.util.ObjectUtils;
  *
  * @author Craig Walls
  * @author Oliver Gierke
+ * @author Ed Brannin
  */
 class TestOperation extends PatchOperation {
 
@@ -71,12 +72,23 @@ class TestOperation extends PatchOperation {
 	@Override
 	void perform(Object target, Class<?> type, BindContext context) {
 
-		Object expected = normalizeIfNumber(evaluateValueFromTarget(target, type, context));
-		Object actual = normalizeIfNumber(path.bindForRead(type, context).getValue(target));
+		Object expected = normalize(evaluateValueFromTarget(target, type, context));
+		Object actual = normalize(path.bindForRead(type, context).getValue(target));
 
 		if (!ObjectUtils.nullSafeEquals(expected, actual)) {
 			throw new PatchException("Test against path '" + path + "' failed");
 		}
+	}
+
+	private static @Nullable Object normalize(@Nullable Object value) {
+		return normalizeIfEnum(normalizeIfNumber(value));
+	}
+
+	/**
+	 * Maps an {@link Enum} to its name, as JSON represents enum values as strings.
+	 */
+	private static @Nullable Object normalizeIfEnum(@Nullable Object value) {
+		return value instanceof Enum<?> e ? e.name() : value;
 	}
 
 	private static @Nullable Object normalizeIfNumber(@Nullable Object expected) {

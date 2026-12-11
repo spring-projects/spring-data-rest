@@ -27,6 +27,7 @@ import org.springframework.util.ObjectUtils;
  * @author Craig Walls
  * @author Mathias Düsterhöft
  * @author Oliver Gierke
+ * @author Ed Brannin
  */
 class Todo {
 
@@ -37,6 +38,11 @@ class Todo {
 	private List<String> items = new ArrayList<String>();
 	private List<String> uninitialized;
 	private BigInteger amount;
+	private Priority priority;
+
+	enum Priority {
+		LOW, HIGH
+	}
 
 	public Todo(Long id, String description, boolean complete) {
 
@@ -75,6 +81,10 @@ class Todo {
 		return this.amount;
 	}
 
+	public Priority getPriority() {
+		return this.priority;
+	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
@@ -103,6 +113,10 @@ class Todo {
 		this.amount = amount;
 	}
 
+	public void setPriority(Priority priority) {
+		this.priority = priority;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o)
@@ -129,6 +143,9 @@ class Todo {
 		if (!ObjectUtils.nullSafeEquals(uninitialized, todo.uninitialized)) {
 			return false;
 		}
+		if (priority != todo.priority) {
+			return false;
+		}
 		return ObjectUtils.nullSafeEquals(amount, todo.amount);
 	}
 
@@ -141,6 +158,7 @@ class Todo {
 		result = 31 * result + ObjectUtils.nullSafeHashCode(items);
 		result = 31 * result + ObjectUtils.nullSafeHashCode(uninitialized);
 		result = 31 * result + ObjectUtils.nullSafeHashCode(amount);
+		result = 31 * result + ObjectUtils.nullSafeHashCode(priority);
 		return result;
 	}
 }

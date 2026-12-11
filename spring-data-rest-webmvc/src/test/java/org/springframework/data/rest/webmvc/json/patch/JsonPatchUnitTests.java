@@ -38,6 +38,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
  * @author Oliver Gierke
  * @author Mathias Düsterhöft
  * @author Oliver Trosien
+ * @author Ed Brannin
  */
 class JsonPatchUnitTests {
 
@@ -156,6 +157,17 @@ class JsonPatchUnitTests {
 		assertThatExceptionOfType(PatchException.class).isThrownBy(() -> {
 			readJsonPatch("patch-invalid-path.json").apply(new Todo(), Todo.class);
 		});
+	}
+
+	@Test // GH-2577
+	void testOperationComparesEnumAgainstStringValue() throws Exception {
+
+		Todo todo = new Todo(1L, "A", false);
+		todo.setPriority(Todo.Priority.HIGH);
+
+		Todo result = readJsonPatch("patch-test-enum.json").apply(todo, Todo.class);
+
+		assertThat(result.getDescription()).isEqualTo("B");
 	}
 
 	private Patch readJsonPatch(String jsonPatchFile) throws IOException, JsonParseException, JsonMappingException {
