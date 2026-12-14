@@ -1008,7 +1008,7 @@ public class RepositoryRestMvcConfiguration extends HateoasAwareSpringDataWebCon
 	}
 
 	//
-	// HAL Browser
+	// HAL Explorer
 	//
 
 	@Override
