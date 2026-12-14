@@ -22,7 +22,7 @@ import org.springframework.data.rest.webmvc.config.StaticResourceProvider;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 
 /**
- * {@link StaticResourceProvider} to expose the HAL Browser WebJar content via a static resource route.
+ * {@link StaticResourceProvider} to expose the HAL Explorer WebJar content via a static resource route.
  *
  * @author Oliver Drotbohm
  * @author Christoph Strobl
