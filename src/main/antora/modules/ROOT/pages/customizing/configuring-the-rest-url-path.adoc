@@ -8,13 +8,13 @@ By default, the exporter exposes your `CrudRepository` by using the name of the 
 ====
 [source,java]
 ----
-interface PersonRepository extends CrudRepository<Person, Long> {}
+public interface PersonRepository extends CrudRepository<Person, Long> {}
 ----
 ====
 
 The repository defined by the preceding example is exposed at `http://localhost:8080/persons/`.
 
-To change how the repository is exported, add a `@RestResource` annotation at the class level, as the following example shows:
+To change how the repository is exported, add a `@RepositoryRestResource` annotation to the repository interface, as the following example shows:
 
 ====
 [source,java]
@@ -31,7 +31,7 @@ If you have query methods defined, those also default to being exposed by their 
 ====
 [source,java]
 ----
-interface PersonRepository extends CrudRepository<Person, Long> {
+public interface PersonRepository extends CrudRepository<Person, Long> {
 
   List<Person> findByName(String name);
 }
@@ -42,7 +42,7 @@ The method in the preceding example is exposed at `http://localhost:8080/persons
 
 NOTE: All query method resources are exposed under the `search` resource.
 
-To change the segment of the URL under which this query method is exposed, you can use the `@RestResource` annotation again, as the following example shows:
+To change the segment of the URL under which this query method is exposed, you can use the `@RestResource` annotation, as the following example shows:
 
 ====
 [source,java]
@@ -71,7 +71,8 @@ For instance, in the default configuration, if you issue a request to `http://lo
 {
   "_links" : {
     "findByName" : {
-      "href" : "http://localhost:8080/persons/search/findByName"
+      "href" : "http://localhost:8080/persons/search/findByName{?name}",
+      "templated" : true
     }
   }
 }
@@ -100,7 +101,8 @@ The preceding example results in the following link value:
 {
   "_links" : {
     "names" : {
-      "href" : "http://localhost:8080/persons/search/names"
+      "href" : "http://localhost:8080/people/search/names{?name}",
+      "templated" : true
     }
   }
 }
@@ -109,12 +111,14 @@ The preceding example results in the following link value:
 
 NOTE: These snippets of JSON assume you use Spring Data REST's default format of https://stateless.co/hal_specification.html[HAL]. You can turn off HAL, which would cause the output to look different. However, your ability to override `rel` names is totally independent of the rendering format.
 
-You can change the `rel` of a repository, as the following example shows:
+Setting `path = "people"` changes the URL of the collection, but its link relation is still `persons`.
+Use `collectionResourceRel` on `@RepositoryRestResource` to change the collection's link relation.
+Use `itemResourceRel` to change the link relation for an individual item.
 
 ====
 [source,java]
 ----
-@RepositoryRestResource(path = "people", rel = "people")
+@RepositoryRestResource(path = "people", collectionResourceRel = "people")
 interface PersonRepository extends CrudRepository<Person, Long> {
 
   @RestResource(path = "names", rel = "names")
@@ -123,7 +127,7 @@ interface PersonRepository extends CrudRepository<Person, Long> {
 ----
 ====
 
-Altering the `rel` of a repository changes the top-level name, as the following example output shows:
+The root resource now includes the following link:
 
 ====
 [source,javascript]
@@ -132,8 +136,7 @@ Altering the `rel` of a repository changes the top-level name, as the following 
   "_links" : {
     "people" : {
       "href" : "http://localhost:8080/people"
-    },
-    …
+    }
   }
 }
 ----
@@ -142,7 +145,7 @@ Altering the `rel` of a repository changes the top-level name, as the following 
 In the top level fragment shown in the preceding output:
 
 * `path = "people"` changed the value in `href` from `/persons` to `/people`.
-* `rel = "people"` changed the name of that link from `persons` to `people`.
+* `collectionResourceRel = "people"` changed the name of that link from `persons` to `people`.
 
 When you navigate to the `search` resource of this repository, the finder method's `@RestResource` annotation has altered the path, as follows:
 
@@ -152,19 +155,20 @@ When you navigate to the `search` resource of this repository, the finder method
 {
   "_links" : {
     "names" : {
-      "href" : "http://localhost:8080/people/search/names"
+      "href" : "http://localhost:8080/people/search/names{?name}",
+      "templated" : true
     }
   }
 }
 ----
 ====
 
-This collection of annotations in your repository definition has caused the following changes:
+The annotations have the following effects:
 
-* The Repository-level annotation's `path = "people"` is reflected in the base URI with `/people`.
+* `path = "people"` sets the collection path to `/people`.
 * The inclusion of a finder method provides you with `/people/search`.
 * `path = "names"` creates a URI of `/people/search/names`.
-* `rel = "names"` changes the name of that link from `findByNames` to `names`.
+* `rel = "names"` changes the name of that link from `findByName` to `names`.
 
 [[customizing-sdr.hiding-repositories]]
 == Hiding Certain Repositories, Query Methods, or Fields
@@ -186,7 +190,7 @@ To skip exporting a query method, you can annotate the query method with `@RestR
 ====
 [source,java]
 ----
-@RepositoryRestResource(path = "people", rel = "people")
+@RepositoryRestResource(path = "people", collectionResourceRel = "people")
 interface PersonRepository extends CrudRepository<Person, Long> {
 
   @RestResource(exported = false)
@@ -222,12 +226,12 @@ If you do not want to expose a save or delete method on your `CrudRepository`, y
 ====
 [source,java]
 ----
-@RepositoryRestResource(path = "people", rel = "people")
+@RepositoryRestResource(path = "people", collectionResourceRel = "people")
 interface PersonRepository extends CrudRepository<Person, Long> {
 
   @Override
   @RestResource(exported = false)
-  void delete(Long id);
+  void deleteById(Long id);
 
   @Override
   @RestResource(exported = false)
@@ -236,4 +240,4 @@ interface PersonRepository extends CrudRepository<Person, Long> {
 ----
 ====
 
-WARNING: It is important that you override _both_ `delete` methods. In the interest of faster runtime performance, the exporter currently uses a somewhat naive algorithm for determining which CRUD method to use. You cannot currently turn off the version of `delete` that takes an ID but export the version that takes an entity instance. For the time being, you can either export the `delete` methods or not. If you want turn them off, keep in mind that you have to annotate both versions with `exported = false`.
+WARNING: To hide the HTTP `DELETE` operation, annotate both `deleteById(ID)` and `delete(T)` with `@RestResource(exported = false)`.
